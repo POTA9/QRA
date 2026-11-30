@@ -1,0 +1,44 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Bundle JS libraries for offline APK
+        run: |
+          mkdir -p app/src/main/assets/www/libs
+          curl -fsSL https://unpkg.com/quagga/dist/quagga.min.js -o app/src/main/assets/www/libs/quagga.min.js
+          curl -fsSL https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js -o app/src/main/assets/www/libs/JsBarcode.all.min.js
+          curl -fsSL https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js -o app/src/main/assets/www/libs/qrcode.min.js
+          curl -fsSL https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js -o app/src/main/assets/www/libs/jsQR.min.js
+          sed -i 's|https://unpkg.com/quagga/dist/quagga.min.js|./libs/quagga.min.js|g' app/src/main/assets/www/index.html
+          sed -i 's|https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js|./libs/JsBarcode.all.min.js|g' app/src/main/assets/www/index.html
+          sed -i 's|https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js|./libs/qrcode.min.js|g' app/src/main/assets/www/index.html
+          sed -i 's|https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js|./libs/jsQR.min.js|g' app/src/main/assets/www/index.html
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShtrihKody-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
