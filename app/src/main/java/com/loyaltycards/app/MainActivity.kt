@@ -129,7 +129,7 @@ class MainActivity : AppCompatActivity() {
                     })();
                     """.trimIndent()
                 ) { result ->
-                    if (result != ""closed"") {
+                    if (result?.contains("closed") != true) {
                         if (webView.canGoBack()) {
                             webView.goBack()
                         } else {
