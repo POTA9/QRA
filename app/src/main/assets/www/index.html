@@ -666,6 +666,18 @@ body {
   </div>
 </div>
 
+<!-- Подтверждение удаления карты -->
+<div id="deleteConfirmModal" class="modal-overlay" style="display: none;">
+  <div class="modal-content">
+    <h3>Удалить карту?</h3>
+    <p id="deleteConfirmText" class="backup-desc">Точно хотите удалить эту карту?</p>
+    <div class="modal-actions">
+      <button class="danger-btn" style="margin-top: 0;" id="confirmDeleteCardBtn">Удалить</button>
+      <button class="secondary" id="cancelDeleteCardBtn">Отмена</button>
+    </div>
+  </div>
+</div>
+
 <!-- Выбор магазина -->
 <div id="shopSelectModal" class="modal-overlay" style="display: none;">
   <div class="modal-content">
@@ -708,6 +720,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const applyCardSettings = document.getElementById('applyCardSettings');
   const closeCardSettings = document.getElementById('closeCardSettings');
   const deleteCardBtn = document.getElementById('deleteCardBtn');
+  const deleteConfirmModal = document.getElementById('deleteConfirmModal');
+  const deleteConfirmText = document.getElementById('deleteConfirmText');
+  const confirmDeleteCardBtn = document.getElementById('confirmDeleteCardBtn');
+  const cancelDeleteCardBtn = document.getElementById('cancelDeleteCardBtn');
   const customCardColorPicker = document.getElementById('customCardColorPicker');
   const applyCustomCardColorToCard = document.getElementById('applyCustomCardColorToCard');
   const themePresets = document.querySelectorAll('.theme-preset');
@@ -1179,12 +1195,30 @@ document.addEventListener('DOMContentLoaded', () => {
   closeCardSettings.onclick = () => cardSettingsModal.style.display = 'none';
 
   deleteCardBtn.onclick = () => {
+    if (currentCardIndex === null) return;
+    const card = scannedCodes[currentCardIndex];
+    const shopName = card ? ((shops[card.shop] && shops[card.shop].name) || 'Карта') : 'Карта';
+    const cardTitle = (card && card.name) ? card.name : shopName;
+    deleteConfirmText.textContent = `Точно хотите удалить карту «${cardTitle}»?`;
+    deleteConfirmModal.style.display = 'flex';
+  };
+
+  cancelDeleteCardBtn.onclick = () => {
+    deleteConfirmModal.style.display = 'none';
+  };
+
+  deleteConfirmModal.addEventListener('click', (e) => {
+    if (e.target === deleteConfirmModal) deleteConfirmModal.style.display = 'none';
+  });
+
+  confirmDeleteCardBtn.onclick = () => {
     if (currentCardIndex !== null) {
       scannedCodes.splice(currentCardIndex, 1);
       currentCardIndex = null;
       saveAndRender();
       showToast('Карта удалена');
     }
+    deleteConfirmModal.style.display = 'none';
     cardSettingsModal.style.display = 'none';
   };
 
@@ -1315,6 +1349,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (targetCard && targetCard !== dragState.draggedCard) {
       targetCard.classList.add('drag-over');
       dragState.dragOverIndex = parseInt(targetCard.dataset.index, 10);
+    } else {
+      dragState.dragOverIndex = -1;
     }
   }
 
