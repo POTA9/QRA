@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
+import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -15,6 +16,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -28,6 +30,24 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var cameraImageUri: Uri? = null
+    private var pendingBackupJson: String? = null
+
+    private val createBackupLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        val json = pendingBackupJson
+        pendingBackupJson = null
+        if (uri != null && json != null) {
+            try {
+                contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(json.toByteArray(Charsets.UTF_8))
+                }
+                Toast.makeText(this, "Резервная копия сохранена", Toast.LENGTH_SHORT).show()
+            } catch (_: Exception) {
+                Toast.makeText(this, "Не удалось сохранить файл", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -57,6 +77,17 @@ class MainActivity : AppCompatActivity() {
         launchImageChooser()
     }
 
+    inner class AndroidBackupBridge {
+        @JavascriptInterface
+        fun saveBackup(jsonContent: String, filename: String) {
+            runOnUiThread {
+                pendingBackupJson = jsonContent
+                val safeName = if (filename.isNotBlank()) filename else "loyalty-cards-backup.json"
+                createBackupLauncher.launch(safeName)
+            }
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -79,6 +110,8 @@ class MainActivity : AppCompatActivity() {
             loadWithOverviewMode = true
         }
 
+        webView.addJavascriptInterface(AndroidBackupBridge(), "AndroidBackup")
+
         webView.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(
                 view: WebView,
@@ -96,6 +129,12 @@ class MainActivity : AppCompatActivity() {
             ): Boolean {
                 filePathCallback?.onReceiveValue(null)
                 filePathCallback = callback
+
+                val acceptTypes = fileChooserParams?.acceptTypes?.joinToString(",")?.lowercase() ?: ""
+                if (acceptTypes.contains("json")) {
+                    launchBackupFileChooser()
+                    return true
+                }
 
                 val hasCameraPerm = ContextCompat.checkSelfPermission(
                     this@MainActivity,
@@ -142,6 +181,22 @@ class MainActivity : AppCompatActivity() {
         })
 
         webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
+    }
+
+    private fun launchBackupFileChooser() {
+        cameraImageUri = null
+        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "*/*"))
+        }
+        val chooser = Intent.createChooser(intent, "Выберите файл резервной копии (.json)")
+        try {
+            fileChooserLauncher.launch(chooser)
+        } catch (_: Exception) {
+            filePathCallback?.onReceiveValue(null)
+            filePathCallback = null
+        }
     }
 
     private fun launchImageChooser() {

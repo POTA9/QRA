@@ -18,15 +18,12 @@
   --shadow-color: rgba(0,0,0,0.1);
   --touch-target-size: 48px;
   --card-title-color: #000000;
-  --card-code-color: #000000;
+  --card-code-color: #555555;
   --card-badge-bg: #007bff;
   --card-badge-text: #ffffff;
-  --modal-btn-secondary-bg: transparent;
-  --modal-btn-secondary-text: #000000;
-  --modal-btn-secondary-border: #ccc;
   --drag-handle-color: #999;
   --drag-placeholder-border: #007bff;
-  
+
   --pyaterochka: #00aa00;
   --magnit: #ff0000;
   --lenta: #0000ff;
@@ -45,11 +42,8 @@
     --settings-bg: #2d2d2d;
     --shadow-color: rgba(0,0,0,0.3);
     --card-title-color: #ffffff;
-    --card-code-color: #ffffff;
+    --card-code-color: #bbbbbb;
     --card-badge-bg: #0056b3;
-    --modal-btn-secondary-bg: #2d2d2d;
-    --modal-btn-secondary-text: #ffffff;
-    --modal-btn-secondary-border: #666;
     --drag-handle-color: #aaa;
   }
 }
@@ -60,10 +54,12 @@
   padding: 0;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
+  -webkit-user-select: none;
 }
 
-input, [contenteditable="true"] {
+input {
   user-select: text;
+  -webkit-user-select: text;
 }
 
 body {
@@ -77,20 +73,18 @@ body {
 }
 
 .container {
-  max-width: 1400px;
+  max-width: 1100px;
   margin: 0 auto;
   width: 100%;
+  padding-bottom: 24px;
 }
 
-/* Верхняя строка с кнопками на одном уровне */
 .action-top-bar {
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
-  margin-bottom: 16px;
-  gap: 12px;
-  flex-wrap: wrap;
+  margin-bottom: 12px;
+  gap: 10px;
 }
 
 .settings-btn {
@@ -118,7 +112,6 @@ body {
   fill: var(--text-color);
 }
 
-/* Всплывающее окно (тост) */
 #toast {
   position: fixed;
   top: 20px;
@@ -146,23 +139,26 @@ body {
   margin: 0;
   display: flex;
   justify-content: center;
+  flex: 1;
+  max-width: 280px;
 }
 
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 14px 22px;
+  padding: 12px 18px;
   background-color: var(--button-background);
   color: var(--button-color);
   border-radius: 14px;
   cursor: pointer;
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 600;
   border: none;
   min-height: var(--touch-target-size);
   box-shadow: 0 4px 8px rgba(0,123,255,0.25);
   transition: transform 0.1s, opacity 0.2s;
+  width: 100%;
 }
 
 .button:active {
@@ -172,165 +168,101 @@ body {
 #fileInput { display: none; }
 
 .manual-input {
-  margin: 16px 0;
+  margin: 12px 0 16px;
   display: flex;
-  gap: 10px;
+  gap: 8px;
   justify-content: center;
-  flex-wrap: wrap;
 }
 
 .manual-input input {
-  padding: 12px 16px;
+  padding: 10px 14px;
   border-radius: 14px;
   border: 2px solid var(--border-color);
   background-color: var(--background-color);
   color: var(--text-color);
-  font-size: 16px;
+  font-size: 15px;
   min-height: var(--touch-target-size);
   flex: 1;
-  min-width: 220px;
-  max-width: 380px;
+  min-width: 0;
+  max-width: 360px;
   font-family: monospace;
 }
 
+.manual-input .button {
+  width: auto;
+  flex-shrink: 0;
+  padding: 12px 16px;
+}
+
+/* Компактная сетка плиток */
 #cardsWrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+@media (min-width: 640px) {
+  #cardsWrapper {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
+  }
 }
 
 .card {
   background-color: var(--card-background);
-  border-radius: 20px;
-  padding: 18px;
-  box-shadow: 0 4px 12px var(--shadow-color);
+  border-radius: 18px;
+  padding: 12px;
+  box-shadow: 0 3px 10px var(--shadow-color);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 10px;
   position: relative;
   border: 2px solid transparent;
-  transition: transform 0.2s, box-shadow 0.2s;
+  min-height: 118px;
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.card:active:not(.dragging) {
+  transform: scale(0.98);
 }
 
 .card.dragging {
-  opacity: 0.5;
-  transform: scale(0.98);
+  opacity: 0.92;
+  transform: scale(1.03);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  border-color: var(--drag-placeholder-border);
   z-index: 1000;
+  touch-action: none;
 }
 
 .card.drag-over {
   border-color: var(--drag-placeholder-border);
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
 }
 
-.drag-handle {
-  position: absolute;
-  top: 12px;
-  right: 14px;
-  width: 40px;
-  height: 40px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  cursor: grab;
-  touch-action: none;
-  z-index: 15;
-  color: var(--drag-handle-color);
-}
-
-.drag-handle .dot {
-  width: 5px;
-  height: 5px;
-  background-color: currentColor;
-  border-radius: 50%;
-}
-
-.card-left-panel {
-  position: absolute;
-  left: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  z-index: 20;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.card:hover .card-left-panel,
-.card:focus-within .card-left-panel {
-  opacity: 1;
-}
-
-@media (hover: none) and (pointer: coarse) {
-  .card-left-panel { opacity: 1; }
-  .card { padding-left: 58px; }
-}
-
-.card-action-btn {
-  background-color: var(--settings-bg);
-  border-radius: 50%;
-  width: 42px;
-  height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  border: 1px solid var(--border-color);
-  box-shadow: 0 2px 8px var(--shadow-color);
-}
-
-.card-action-btn svg {
-  width: 20px;
-  height: 20px;
-  fill: var(--text-color);
-  stroke: var(--text-color);
-}
-
-.card-title {
-  font-weight: 700;
-  font-size: 18px;
-  text-align: left;
-  padding: 4px 8px;
-  border-radius: 8px;
-  color: var(--card-title-color);
-  margin-right: 40px;
-}
-
-.card-title:focus {
-  outline: 2px solid var(--button-background);
-  background-color: var(--background-color);
-}
-
-.badges-row {
+.card-top-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
-
-.type-badge {
-  font-size: 12px;
-  padding: 5px 12px;
-  border-radius: 20px;
-  background-color: var(--card-badge-bg);
-  color: #fff;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.type-badge.qr { background-color: #9C27B0; }
 
 .shop-badge {
-  font-size: 12px;
-  padding: 5px 12px;
-  border-radius: 16px;
-  font-weight: 600;
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 12px;
+  font-weight: 700;
   color: white;
   cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 115px;
 }
 
 .shop-badge.pyaterochka { background-color: var(--pyaterochka); }
@@ -343,47 +275,79 @@ body {
 .shop-badge.metro { background-color: #003399; }
 .shop-badge.letual { background-color: #ff3399; }
 .shop-badge.sportmaster { background-color: #ff6600; }
-.shop-badge.detsky_mir { background-color: #00ccff; }
+.shop-badge.detsky_mir { background-color: #0099cc; }
 .shop-badge.mvideo { background-color: #ff0000; }
 .shop-badge.dns { background-color: #0000ff; }
 .shop-badge.other { background-color: #777777; }
 
-.code-image-container {
-  width: 100%;
+.card-actions {
   display: flex;
-  justify-content: center;
   align-items: center;
-  background-color: #ffffff !important;
-  border-radius: 14px;
-  padding: 12px;
-  min-height: 110px;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.card-action-btn {
+  background-color: rgba(128, 128, 128, 0.16);
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08);
+  border: none;
 }
 
-.code-image-container svg {
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-  max-height: 95px;
+.card-action-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: var(--text-color);
+  stroke: var(--text-color);
 }
 
-.code-image-container canvas {
-  max-height: 120px;
-  width: auto !important;
-  height: auto !important;
+.card-title {
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.25;
+  text-align: left;
+  color: var(--card-title-color);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
 }
 
-.card-code {
+.card-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.card-code-short {
   font-family: monospace;
-  font-size: 14px;
-  text-align: center;
-  word-break: break-all;
-  padding: 8px 12px;
-  background-color: rgba(128, 128, 128, 0.1);
-  border-radius: 10px;
+  font-size: 11px;
   color: var(--card-code-color);
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
+
+.type-badge {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  background-color: var(--card-badge-bg);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.type-badge.qr { background-color: #9C27B0; }
 
 /* Модальные окна */
 .modal-overlay {
@@ -401,7 +365,7 @@ body {
 .modal-content {
   background-color: var(--settings-bg);
   border-radius: 24px;
-  padding: 24px 20px;
+  padding: 22px 18px;
   max-width: 440px;
   width: 100%;
   max-height: 85vh;
@@ -410,13 +374,24 @@ body {
   color: var(--text-color);
 }
 
-.modal-content h3 { margin-bottom: 20px; font-size: 20px; }
+.modal-content h3 { margin-bottom: 16px; font-size: 19px; }
+
+.card-name-input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--border-color);
+  background-color: var(--background-color);
+  color: var(--text-color);
+  font-size: 15px;
+  margin-bottom: 16px;
+}
 
 .shop-selector-modal, .theme-presets {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .shop-option, .theme-preset {
@@ -455,8 +430,8 @@ body {
   display: flex;
   gap: 12px;
   align-items: center;
-  margin-top: 16px;
-  padding-top: 16px;
+  margin-top: 12px;
+  padding-top: 12px;
   border-top: 1px solid var(--border-color);
 }
 
@@ -470,22 +445,62 @@ body {
 
 .custom-color-picker button, .modal-actions button {
   flex: 1;
-  padding: 14px;
+  padding: 13px;
   border-radius: 12px;
   border: none;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .modal-actions {
   display: flex;
-  gap: 12px;
-  margin-top: 20px;
+  gap: 10px;
+  margin-top: 18px;
 }
 
 .primary { background-color: var(--button-background); color: #fff; }
 .secondary { background-color: transparent; border: 2px solid var(--border-color) !important; color: var(--text-color); }
+
+.backup-desc {
+  font-size: 13px;
+  color: var(--card-code-color);
+  margin-bottom: 16px;
+  line-height: 1.4;
+}
+
+.backup-menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.backup-option-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 2px solid var(--border-color);
+  background-color: var(--card-background);
+  color: var(--text-color);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.backup-option-btn:active {
+  transform: scale(0.98);
+}
+
+.backup-option-btn.primary-opt {
+  background-color: var(--button-background);
+  border-color: var(--button-background);
+  color: #fff;
+}
 
 /* Полноэкранный режим */
 .fullscreen-overlay {
@@ -503,16 +518,24 @@ body {
 
 .fullscreen-content {
   width: 100%;
-  max-width: 600px;
+  max-width: 560px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
+}
+
+.fullscreen-title {
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+  word-break: break-word;
 }
 
 .fullscreen-box {
   background-color: #ffffff;
-  padding: 24px;
+  padding: 22px;
   border-radius: 24px;
   width: 100%;
   display: flex;
@@ -532,31 +555,29 @@ body {
 
 .fullscreen-code {
   color: #fff;
-  font-size: 24px;
+  font-size: 20px;
   font-family: monospace;
   word-break: break-all;
-  padding: 14px 24px;
-  background: rgba(255,255,255,0.15);
-  border-radius: 16px;
+  padding: 12px 20px;
+  background: rgba(255,255,255,0.14);
+  border-radius: 14px;
 }
 
 .fullscreen-instruction { color: #aaa; font-size: 14px; }
 
-@media (min-width: 768px) {
-  #cardsWrapper {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  }
+.empty-hint {
+  grid-column: 1 / -1;
+  color: var(--card-code-color);
+  padding: 32px 12px;
+  font-size: 14px;
 }
 </style>
 </head>
 <body>
 
 <div class="container">
-  <!-- Всплывающее уведомление (тост) -->
   <div id="toast"></div>
 
-  <!-- Кнопка сканирования и шестеренка настроек на одном уровне, без лишних надписей -->
   <div class="action-top-bar">
     <div class="upload-section">
       <label for="fileInput" class="button">📷 Сканировать с фото</label>
@@ -565,15 +586,18 @@ body {
     <button id="globalSettingsBtn" class="settings-btn" aria-label="Настройки">
       <svg viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.22,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.22,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.04 4.95,18.95L7.44,17.95C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.95L19.05,18.95C19.27,19.04 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg>
     </button>
+    <button id="backupMenuBtn" class="settings-btn" aria-label="Выгрузить или загрузить" title="Выгрузить / Загрузить">
+      <svg viewBox="0 0 24 24"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M12,11L8,15H10.5V18H13.5V15H16L12,11Z"/></svg>
+    </button>
   </div>
-  
+
   <div class="manual-input">
-    <input type="text" id="manualCode" placeholder="Введите номер или текст карты" />
-    <button id="addManualBtn" class="button">➕ Добавить</button>
+    <input type="text" id="manualCode" placeholder="Номер или текст карты" />
+    <button id="addManualBtn" class="button">➕</button>
   </div>
-  
+
   <canvas id="canvasPreview" style="display:none;"></canvas>
-  
+
   <div id="scannedCodes">
     <div id="cardsWrapper"></div>
   </div>
@@ -595,14 +619,31 @@ body {
   </div>
 </div>
 
+<!-- Выгрузка и загрузка настроек -->
+<div id="backupModal" class="modal-overlay" style="display: none;">
+  <div class="modal-content">
+    <h3>Резервная копия</h3>
+    <p class="backup-desc">Сохраните параметры всех карт и настройки оформления в файл или загрузите их обратно.</p>
+    <div class="backup-menu-actions">
+      <button class="backup-option-btn primary-opt" id="exportBackupBtn">⬆️ Выгрузить карты и визуал</button>
+      <button class="backup-option-btn" id="importBackupBtn">⬇️ Загрузить из файла</button>
+      <input type="file" id="importBackupInput" accept=".json,application/json" style="display:none;" />
+    </div>
+    <div class="modal-actions">
+      <button class="secondary" id="closeBackupModal">Закрыть</button>
+    </div>
+  </div>
+</div>
+
 <!-- Настройки карточки -->
 <div id="cardSettingsModal" class="modal-overlay" style="display: none;">
   <div class="modal-content">
-    <h3>Цвет карточки</h3>
+    <h3>Настройка карты</h3>
+    <input type="text" id="cardNameInput" class="card-name-input" placeholder="Название карты" />
     <div class="color-options" id="cardColorOptions"></div>
     <div class="custom-color-picker">
       <input type="color" id="customCardColorPicker" value="#f5f5f5" />
-      <button class="primary" id="applyCustomCardColorToCard">Применить свой</button>
+      <button class="primary" id="applyCustomCardColorToCard">Свой цвет</button>
     </div>
     <div class="modal-actions">
       <button class="primary" id="applyCardSettings">Сохранить</button>
@@ -636,7 +677,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const addManualBtn = document.getElementById('addManualBtn');
   const globalSettingsBtn = document.getElementById('globalSettingsBtn');
   const globalSettingsModal = document.getElementById('globalSettingsModal');
+  const backupMenuBtn = document.getElementById('backupMenuBtn');
+  const backupModal = document.getElementById('backupModal');
+  const exportBackupBtn = document.getElementById('exportBackupBtn');
+  const importBackupBtn = document.getElementById('importBackupBtn');
+  const importBackupInput = document.getElementById('importBackupInput');
+  const closeBackupModal = document.getElementById('closeBackupModal');
   const cardSettingsModal = document.getElementById('cardSettingsModal');
+  const cardNameInput = document.getElementById('cardNameInput');
   const shopSelectModal = document.getElementById('shopSelectModal');
   const shopOptions = document.getElementById('shopOptions');
   const closeShopSelect = document.getElementById('closeShopSelect');
@@ -657,10 +705,20 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentShopCallback = null;
   let toastTimer = null;
 
-  let draggedItem = null;
-  let draggedIndex = -1;
-  let dragOverIndex = -1;
-  let isDragging = false;
+  // Состояние перетаскивания и автоскролла
+  let dragState = {
+    active: false,
+    holdTimer: null,
+    draggedCard: null,
+    draggedIndex: -1,
+    dragOverIndex: -1,
+    startX: 0,
+    startY: 0,
+    lastClientX: 0,
+    lastClientY: 0,
+    justDragged: false,
+    scrollRaf: null
+  };
 
   const shops = {
     pyaterochka: { name: 'Пятёрочка' },
@@ -796,12 +854,19 @@ document.addEventListener('DOMContentLoaded', () => {
     container.appendChild(canvasEl);
   }
 
-  function showFullScreen(code, type, format) {
+  function showFullScreen(code, type, format, cardTitle) {
     const overlay = document.createElement('div');
     overlay.className = 'fullscreen-overlay';
 
     const content = document.createElement('div');
     content.className = 'fullscreen-content';
+
+    if (cardTitle) {
+      const titleEl = document.createElement('div');
+      titleEl.className = 'fullscreen-title';
+      titleEl.textContent = cardTitle;
+      content.appendChild(titleEl);
+    }
 
     const box = document.createElement('div');
     box.className = 'fullscreen-box';
@@ -834,6 +899,14 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderScannedCodes() {
     cardsWrapper.innerHTML = '';
 
+    if (scannedCodes.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-hint';
+      empty.textContent = 'Пока нет карт. Отсканируйте фото или введите номер выше.';
+      cardsWrapper.appendChild(empty);
+      return;
+    }
+
     scannedCodes.forEach((codeObj, index) => {
       const card = document.createElement('div');
       card.className = 'card';
@@ -844,50 +917,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const textColor = codeObj.cardColor ? getContrastColor(codeObj.cardColor) : '';
       const shop = shops[codeObj.shop] || shops.other;
+      const cardName = codeObj.name || shop.name;
 
-      const dragHandle = document.createElement('div');
-      dragHandle.className = 'drag-handle';
-      dragHandle.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
-
-      dragHandle.addEventListener('mousedown', (e) => startDrag(e, index, card));
-      dragHandle.addEventListener('touchstart', (e) => startDrag(e, index, card), { passive: false });
-
-      const leftPanel = document.createElement('div');
-      leftPanel.className = 'card-left-panel';
-
-      const deleteBtn = document.createElement('button');
-      deleteBtn.className = 'card-action-btn';
-      deleteBtn.innerHTML = '<svg viewBox="0 0 24 24"><line x1="5" y1="5" x2="19" y2="19" stroke-width="2"/><line x1="19" y1="5" x2="5" y2="19" stroke-width="2"/></svg>';
-      deleteBtn.onclick = (e) => {
-        e.stopPropagation();
-        scannedCodes.splice(index, 1);
-        saveAndRender();
-        showToast('Карта удалена');
-      };
-
-      const settingsBtn = document.createElement('button');
-      settingsBtn.className = 'card-action-btn';
-      settingsBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.22,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.22,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.04 4.95,18.95L7.44,17.95C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.95L19.05,18.95C19.27,19.04 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg>';
-      settingsBtn.onclick = (e) => {
-        e.stopPropagation();
-        currentCardIndex = index;
-        openColorModal(codeObj.cardColor);
-      };
-
-      leftPanel.append(deleteBtn, settingsBtn);
-
-      const title = document.createElement('div');
-      title.className = 'card-title';
-      title.textContent = codeObj.name || shop.name;
-      title.contentEditable = true;
-      if (textColor) title.style.color = textColor;
-      title.onblur = () => {
-        scannedCodes[index].name = title.textContent.trim();
-        localStorage.setItem('scannedCodes', JSON.stringify(scannedCodes));
-      };
-
-      const badgesRow = document.createElement('div');
-      badgesRow.className = 'badges-row';
+      // Верхняя строка: магазин + кнопки действий
+      const topRow = document.createElement('div');
+      topRow.className = 'card-top-row';
 
       const shopBadge = document.createElement('span');
       shopBadge.className = `shop-badge ${codeObj.shop}`;
@@ -901,36 +935,75 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       };
 
+      const actions = document.createElement('div');
+      actions.className = 'card-actions';
+
+      const settingsBtn = document.createElement('button');
+      settingsBtn.className = 'card-action-btn';
+      settingsBtn.title = 'Настроить карту';
+      settingsBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.22,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.22,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.04 4.95,18.95L7.44,17.95C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.95L19.05,18.95C19.27,19.04 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg>';
+      settingsBtn.onclick = (e) => {
+        e.stopPropagation();
+        currentCardIndex = index;
+        openColorModal(codeObj.cardColor, cardName);
+      };
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.className = 'card-action-btn';
+      deleteBtn.title = 'Удалить';
+      deleteBtn.innerHTML = '<svg viewBox="0 0 24 24"><line x1="5" y1="5" x2="19" y2="19" stroke-width="2.2"/><line x1="19" y1="5" x2="5" y2="19" stroke-width="2.2"/></svg>';
+      deleteBtn.onclick = (e) => {
+        e.stopPropagation();
+        scannedCodes.splice(index, 1);
+        saveAndRender();
+        showToast('Карта удалена');
+      };
+
+      actions.append(settingsBtn, deleteBtn);
+      topRow.append(shopBadge, actions);
+
+      // Название карты (крупно)
+      const title = document.createElement('div');
+      title.className = 'card-title';
+      title.textContent = cardName;
+      if (textColor) title.style.color = textColor;
+
+      // Нижняя строка: короткий номер + переключатель типа кода
+      const bottomRow = document.createElement('div');
+      bottomRow.className = 'card-bottom-row';
+
+      const codeShort = document.createElement('span');
+      codeShort.className = 'card-code-short';
+      codeShort.textContent = codeObj.code;
+      if (textColor) codeShort.style.color = textColor;
+
       const typeBadge = document.createElement('span');
       typeBadge.className = `type-badge ${codeObj.type === 'qr' ? 'qr' : ''}`;
-      typeBadge.textContent = codeObj.type === 'qr' ? 'QR-код ⇄' : `${codeObj.format || 'Штрих-код'} ⇄`;
-      typeBadge.title = 'Нажмите, чтобы переключить тип кода';
+      typeBadge.textContent = codeObj.type === 'qr' ? 'QR ⇄' : 'Штрих ⇄';
+      typeBadge.title = 'Переключить тип кода';
       typeBadge.onclick = (e) => {
         e.stopPropagation();
         scannedCodes[index].type = codeObj.type === 'qr' ? 'barcode' : 'qr';
         saveAndRender();
       };
 
-      badgesRow.append(shopBadge, typeBadge);
+      bottomRow.append(codeShort, typeBadge);
 
-      const imageContainer = document.createElement('div');
-      imageContainer.className = 'code-image-container';
-      imageContainer.onclick = () => showFullScreen(codeObj.code, codeObj.type, codeObj.format);
+      card.append(topRow, title, bottomRow);
 
-      if (codeObj.type === 'qr') {
-        renderQRCanvas(imageContainer, codeObj.code, 140);
-      } else {
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        renderBarcodeSVG(svg, codeObj.code, codeObj.format, false);
-        imageContainer.appendChild(svg);
-      }
+      // Тап по плитке открывает штрих-код на весь экран
+      card.addEventListener('click', (e) => {
+        if (dragState.justDragged || dragState.active) {
+          e.preventDefault();
+          return;
+        }
+        if (e.target.closest('.card-action-btn, .shop-badge, .type-badge')) return;
+        showFullScreen(codeObj.code, codeObj.type, codeObj.format, cardName);
+      });
 
-      const codeText = document.createElement('div');
-      codeText.className = 'card-code';
-      codeText.textContent = codeObj.code;
-      if (textColor) codeText.style.color = textColor;
+      // Удержание на плитке запускает перетаскивание
+      setupCardLongPressDrag(card, index);
 
-      card.append(dragHandle, leftPanel, title, badgesRow, imageContainer, codeText);
       cardsWrapper.appendChild(card);
     });
   }
@@ -1054,7 +1127,8 @@ document.addEventListener('DOMContentLoaded', () => {
   closeShopSelect.onclick = () => shopSelectModal.style.display = 'none';
 
   const palette = ['#f5f5f5', '#ffffff', '#bbdefb', '#c8e6c9', '#fff9c4', '#ffe0b2', '#f8bbd0', '#d1c4e9', '#1e1e1e', '#1a237e'];
-  function openColorModal(currentColor) {
+  function openColorModal(currentColor, currentName) {
+    cardNameInput.value = currentName || '';
     cardColorOptions.innerHTML = '';
     palette.forEach(hex => {
       const opt = document.createElement('div');
@@ -1071,9 +1145,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   applyCardSettings.onclick = () => {
-    const sel = document.querySelector('.color-option.selected')?.dataset.color;
-    if (sel && currentCardIndex !== null) {
-      scannedCodes[currentCardIndex].cardColor = sel;
+    if (currentCardIndex !== null) {
+      const newName = cardNameInput.value.trim();
+      if (newName) {
+        scannedCodes[currentCardIndex].name = newName;
+      }
+      const sel = document.querySelector('.color-option.selected')?.dataset.color;
+      if (sel) {
+        scannedCodes[currentCardIndex].cardColor = sel;
+      }
       saveAndRender();
     }
     cardSettingsModal.style.display = 'none';
@@ -1081,6 +1161,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   applyCustomCardColorToCard.onclick = () => {
     if (currentCardIndex !== null) {
+      const newName = cardNameInput.value.trim();
+      if (newName) {
+        scannedCodes[currentCardIndex].name = newName;
+      }
       scannedCodes[currentCardIndex].cardColor = customCardColorPicker.value;
       saveAndRender();
     }
@@ -1101,6 +1185,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (t) {
       Object.entries(t).forEach(([k, v]) => root.style.setProperty(k, v));
       localStorage.setItem('siteTheme', theme);
+      themePresets.forEach(el => {
+        el.classList.toggle('selected', el.dataset.theme === theme);
+      });
     }
   }
 
@@ -1110,6 +1197,79 @@ document.addEventListener('DOMContentLoaded', () => {
   globalSettingsBtn.onclick = () => globalSettingsModal.style.display = 'flex';
   closeGlobalSettings.onclick = () => globalSettingsModal.style.display = 'none';
 
+  backupMenuBtn.onclick = () => {
+    backupModal.style.display = 'flex';
+  };
+  closeBackupModal.onclick = () => {
+    backupModal.style.display = 'none';
+  };
+  backupModal.addEventListener('click', (e) => {
+    if (e.target === backupModal) backupModal.style.display = 'none';
+  });
+
+  exportBackupBtn.onclick = () => {
+    const payload = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      scannedCodes,
+      siteTheme: localStorage.getItem('siteTheme') || null
+    };
+    const json = JSON.stringify(payload, null, 2);
+    const dateTag = new Date().toISOString().slice(0, 10);
+    const filename = `loyalty-cards-backup-${dateTag}.json`;
+
+    if (window.AndroidBackup && typeof window.AndroidBackup.saveBackup === 'function') {
+      window.AndroidBackup.saveBackup(json, filename);
+      backupModal.style.display = 'none';
+      return;
+    }
+
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    backupModal.style.display = 'none';
+    showToast('Резервная копия выгружена');
+  };
+
+  importBackupBtn.onclick = () => {
+    importBackupInput.click();
+  };
+
+  importBackupInput.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        const importedCards = Array.isArray(parsed) ? parsed : parsed?.scannedCodes;
+        if (!Array.isArray(importedCards)) {
+          showToast('Неверный формат файла резервной копии');
+          return;
+        }
+
+        scannedCodes = importedCards.filter(item => item && item.code);
+        if (parsed && !Array.isArray(parsed) && parsed.siteTheme) {
+          applyTheme(parsed.siteTheme);
+        }
+        saveAndRender();
+        backupModal.style.display = 'none';
+        showToast(`Загружено карт: ${scannedCodes.length}`);
+      } catch (err) {
+        showToast('Ошибка чтения файла резервной копии');
+      }
+    };
+    reader.readAsText(file);
+    importBackupInput.value = '';
+  });
+
   themePresets.forEach(p => {
     p.onclick = () => {
       themePresets.forEach(el => el.classList.remove('selected'));
@@ -1118,46 +1278,137 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   });
 
-  function startDrag(e, index, card) {
-    e.preventDefault();
-    isDragging = true;
-    draggedIndex = index;
-    draggedItem = card;
-    card.classList.add('dragging');
-  }
-
-  document.addEventListener('mousemove', moveDrag);
-  document.addEventListener('touchmove', moveDrag, { passive: false });
-  document.addEventListener('mouseup', endDrag);
-  document.addEventListener('touchend', endDrag);
-
-  function moveDrag(e) {
-    if (!isDragging) return;
-    e.preventDefault();
-    const point = e.touches ? e.touches[0] : e;
-    const el = document.elementFromPoint(point.clientX, point.clientY);
-    const targetCard = el?.closest('.card');
-    document.querySelectorAll('.card').forEach(c => c.classList.remove('drag-over'));
-    if (targetCard && targetCard !== draggedItem) {
-      targetCard.classList.add('drag-over');
-      dragOverIndex = parseInt(targetCard.dataset.index, 10);
+  // ========== ПЛАВНОЕ ПЕРЕТАСКИВАНИЕ УДЕРЖАНИЕМ С АВТОПРОКРУТКОЙ ==========
+  function clearHoldTimer() {
+    if (dragState.holdTimer) {
+      clearTimeout(dragState.holdTimer);
+      dragState.holdTimer = null;
     }
   }
 
-  function endDrag() {
-    if (!isDragging) return;
-    if (draggedIndex !== -1 && dragOverIndex !== -1 && draggedIndex !== dragOverIndex) {
-      const [moved] = scannedCodes.splice(draggedIndex, 1);
-      scannedCodes.splice(dragOverIndex, 0, moved);
+  function stopAutoScroll() {
+    if (dragState.scrollRaf) {
+      cancelAnimationFrame(dragState.scrollRaf);
+      dragState.scrollRaf = null;
+    }
+  }
+
+  function updateDropTarget(clientX, clientY) {
+    const el = document.elementFromPoint(clientX, clientY);
+    const targetCard = el?.closest('.card');
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('drag-over'));
+    if (targetCard && targetCard !== dragState.draggedCard) {
+      targetCard.classList.add('drag-over');
+      dragState.dragOverIndex = parseInt(targetCard.dataset.index, 10);
+    }
+  }
+
+  function autoScrollLoop() {
+    if (!dragState.active) {
+      dragState.scrollRaf = null;
+      return;
+    }
+
+    const edgeZone = 85;
+    const vh = window.innerHeight;
+    let delta = 0;
+
+    if (dragState.lastClientY < edgeZone) {
+      delta = -Math.ceil(((edgeZone - dragState.lastClientY) / edgeZone) * 14);
+    } else if (dragState.lastClientY > vh - edgeZone) {
+      delta = Math.ceil(((dragState.lastClientY - (vh - edgeZone)) / edgeZone) * 14);
+    }
+
+    if (delta !== 0) {
+      window.scrollBy(0, delta);
+      updateDropTarget(dragState.lastClientX, dragState.lastClientY);
+    }
+
+    dragState.scrollRaf = requestAnimationFrame(autoScrollLoop);
+  }
+
+  function setupCardLongPressDrag(card, index) {
+    const beginHold = (e) => {
+      if (e.target.closest('.card-action-btn, .shop-badge, .type-badge')) return;
+      if (e.type === 'mousedown' && e.button !== 0) return;
+
+      const point = e.touches ? e.touches[0] : e;
+      dragState.startX = point.clientX;
+      dragState.startY = point.clientY;
+      dragState.lastClientX = point.clientX;
+      dragState.lastClientY = point.clientY;
+
+      clearHoldTimer();
+      dragState.holdTimer = setTimeout(() => {
+        dragState.active = true;
+        dragState.draggedCard = card;
+        dragState.draggedIndex = index;
+        dragState.dragOverIndex = -1;
+        card.classList.add('dragging');
+        if (navigator.vibrate) {
+          try { navigator.vibrate(25); } catch (_) {}
+        }
+        stopAutoScroll();
+        dragState.scrollRaf = requestAnimationFrame(autoScrollLoop);
+      }, 220);
+    };
+
+    card.addEventListener('touchstart', beginHold, { passive: true });
+    card.addEventListener('mousedown', beginHold);
+    card.addEventListener('contextmenu', (e) => {
+      if (dragState.active || dragState.holdTimer) e.preventDefault();
+    });
+  }
+
+  function handleDragMove(e) {
+    const point = e.touches ? e.touches[0] : e;
+    if (!point) return;
+
+    dragState.lastClientX = point.clientX;
+    dragState.lastClientY = point.clientY;
+
+    if (!dragState.active) {
+      if (dragState.holdTimer && (Math.abs(point.clientX - dragState.startX) > 10 || Math.abs(point.clientY - dragState.startY) > 10)) {
+        clearHoldTimer();
+      }
+      return;
+    }
+
+    if (e.cancelable) e.preventDefault();
+    updateDropTarget(point.clientX, point.clientY);
+  }
+
+  function handleDragEnd() {
+    clearHoldTimer();
+    stopAutoScroll();
+
+    if (!dragState.active) return;
+
+    const fromIdx = dragState.draggedIndex;
+    const toIdx = dragState.dragOverIndex;
+
+    dragState.active = false;
+    dragState.justDragged = true;
+    setTimeout(() => { dragState.justDragged = false; }, 250);
+
+    if (fromIdx !== -1 && toIdx !== -1 && fromIdx !== toIdx) {
+      const [moved] = scannedCodes.splice(fromIdx, 1);
+      scannedCodes.splice(toIdx, 0, moved);
       saveAndRender();
     } else {
       document.querySelectorAll('.card').forEach(c => c.classList.remove('dragging', 'drag-over'));
     }
-    isDragging = false;
-    draggedItem = null;
-    draggedIndex = -1;
-    dragOverIndex = -1;
+
+    dragState.draggedCard = null;
+    dragState.draggedIndex = -1;
+    dragState.dragOverIndex = -1;
   }
+
+  document.addEventListener('mousemove', handleDragMove);
+  document.addEventListener('touchmove', handleDragMove, { passive: false });
+  document.addEventListener('mouseup', handleDragEnd);
+  document.addEventListener('touchend', handleDragEnd);
+  document.addEventListener('touchcancel', handleDragEnd);
 
   renderScannedCodes();
 });
