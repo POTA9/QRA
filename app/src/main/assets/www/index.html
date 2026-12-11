@@ -194,17 +194,17 @@ body {
   padding: 12px 16px;
 }
 
-/* Компактная сетка плиток */
+/* Крупные плитки: по 1 в строку на мобильном */
 #cardsWrapper {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 12px;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 14px;
 }
 
 @media (min-width: 640px) {
   #cardsWrapper {
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 14px;
   }
 }
@@ -212,7 +212,7 @@ body {
 .card {
   background-color: var(--card-background);
   border-radius: 18px;
-  padding: 12px;
+  padding: 14px 16px;
   box-shadow: 0 3px 10px var(--shadow-color);
   display: flex;
   flex-direction: column;
@@ -220,7 +220,7 @@ body {
   gap: 10px;
   position: relative;
   border: 2px solid transparent;
-  min-height: 118px;
+  min-height: 104px;
   cursor: pointer;
   touch-action: pan-y;
   -webkit-touch-callout: none;
@@ -253,8 +253,8 @@ body {
 }
 
 .shop-badge {
-  font-size: 11px;
-  padding: 4px 9px;
+  font-size: 12px;
+  padding: 5px 11px;
   border-radius: 12px;
   font-weight: 700;
   color: white;
@@ -262,7 +262,7 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 115px;
+  max-width: 210px;
 }
 
 .shop-badge.pyaterochka { background-color: var(--pyaterochka); }
@@ -288,10 +288,10 @@ body {
 }
 
 .card-action-btn {
-  background-color: rgba(128, 128, 128, 0.16);
+  background-color: rgba(128, 128, 128, 0.18);
   border-radius: 50%;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -300,15 +300,15 @@ body {
 }
 
 .card-action-btn svg {
-  width: 15px;
-  height: 15px;
+  width: 17px;
+  height: 17px;
   fill: var(--text-color);
   stroke: var(--text-color);
 }
 
 .card-title {
   font-weight: 700;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.25;
   text-align: left;
   color: var(--card-title-color);
@@ -328,17 +328,17 @@ body {
 
 .card-code-short {
   font-family: monospace;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--card-code-color);
-  opacity: 0.85;
+  opacity: 0.88;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .type-badge {
-  font-size: 10px;
-  padding: 3px 8px;
+  font-size: 12px;
+  padding: 4px 10px;
   border-radius: 10px;
   background-color: var(--card-badge-bg);
   color: #fff;
@@ -461,6 +461,19 @@ body {
 
 .primary { background-color: var(--button-background); color: #fff; }
 .secondary { background-color: transparent; border: 2px solid var(--border-color) !important; color: var(--text-color); }
+.danger-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 13px;
+  border-radius: 12px;
+  border: none;
+  background-color: #dc3545;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.danger-btn:active { opacity: 0.9; }
 
 .backup-desc {
   font-size: 13px;
@@ -649,6 +662,7 @@ body {
       <button class="primary" id="applyCardSettings">Сохранить</button>
       <button class="secondary" id="closeCardSettings">Отмена</button>
     </div>
+    <button class="danger-btn" id="deleteCardBtn">🗑 Удалить карту</button>
   </div>
 </div>
 
@@ -693,6 +707,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const closeGlobalSettings = document.getElementById('closeGlobalSettings');
   const applyCardSettings = document.getElementById('applyCardSettings');
   const closeCardSettings = document.getElementById('closeCardSettings');
+  const deleteCardBtn = document.getElementById('deleteCardBtn');
   const customCardColorPicker = document.getElementById('customCardColorPicker');
   const applyCustomCardColorToCard = document.getElementById('applyCustomCardColorToCard');
   const themePresets = document.querySelectorAll('.theme-preset');
@@ -948,18 +963,7 @@ document.addEventListener('DOMContentLoaded', () => {
         openColorModal(codeObj.cardColor, cardName);
       };
 
-      const deleteBtn = document.createElement('button');
-      deleteBtn.className = 'card-action-btn';
-      deleteBtn.title = 'Удалить';
-      deleteBtn.innerHTML = '<svg viewBox="0 0 24 24"><line x1="5" y1="5" x2="19" y2="19" stroke-width="2.2"/><line x1="19" y1="5" x2="5" y2="19" stroke-width="2.2"/></svg>';
-      deleteBtn.onclick = (e) => {
-        e.stopPropagation();
-        scannedCodes.splice(index, 1);
-        saveAndRender();
-        showToast('Карта удалена');
-      };
-
-      actions.append(settingsBtn, deleteBtn);
+      actions.append(settingsBtn);
       topRow.append(shopBadge, actions);
 
       // Название карты (крупно)
@@ -979,7 +983,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const typeBadge = document.createElement('span');
       typeBadge.className = `type-badge ${codeObj.type === 'qr' ? 'qr' : ''}`;
-      typeBadge.textContent = codeObj.type === 'qr' ? 'QR ⇄' : 'Штрих ⇄';
+      const barcodeFmt = codeObj.format || detectBarcodeFormat(codeObj.code);
+      typeBadge.textContent = codeObj.type === 'qr' ? 'QR ⇄' : `${barcodeFmt} ⇄`;
       typeBadge.title = 'Переключить тип кода';
       typeBadge.onclick = (e) => {
         e.stopPropagation();
@@ -1172,6 +1177,16 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   closeCardSettings.onclick = () => cardSettingsModal.style.display = 'none';
+
+  deleteCardBtn.onclick = () => {
+    if (currentCardIndex !== null) {
+      scannedCodes.splice(currentCardIndex, 1);
+      currentCardIndex = null;
+      saveAndRender();
+      showToast('Карта удалена');
+    }
+    cardSettingsModal.style.display = 'none';
+  };
 
   function applyTheme(theme) {
     const root = document.documentElement;
