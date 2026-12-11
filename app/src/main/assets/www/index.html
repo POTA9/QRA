@@ -1265,7 +1265,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const json = JSON.stringify(payload, null, 2);
     const dateTag = new Date().toISOString().slice(0, 10);
-    const filename = `loyalty-cards-backup-${dateTag}.json`;
+    const filename = `cards_backup_${dateTag}.json`.replace(/\s+/g, '');
 
     if (window.AndroidBackup && typeof window.AndroidBackup.saveBackup === 'function') {
       window.AndroidBackup.saveBackup(json, filename);

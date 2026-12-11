@@ -82,7 +82,8 @@ class MainActivity : AppCompatActivity() {
         fun saveBackup(jsonContent: String, filename: String) {
             runOnUiThread {
                 pendingBackupJson = jsonContent
-                val safeName = if (filename.isNotBlank()) filename else "loyalty-cards-backup.json"
+                val cleaned = filename.replace(Regex("\\s+"), "")
+                val safeName = if (cleaned.isNotBlank()) cleaned else "cards_backup.json"
                 createBackupLauncher.launch(safeName)
             }
         }
