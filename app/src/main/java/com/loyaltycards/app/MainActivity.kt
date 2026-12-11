@@ -186,17 +186,23 @@ class MainActivity : AppCompatActivity() {
 
     private fun launchBackupFileChooser() {
         cameraImageUri = null
-        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
-            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "*/*"))
         }
-        val chooser = Intent.createChooser(intent, "Выберите файл резервной копии (.json)")
         try {
-            fileChooserLauncher.launch(chooser)
+            fileChooserLauncher.launch(intent)
         } catch (_: Exception) {
-            filePathCallback?.onReceiveValue(null)
-            filePathCallback = null
+            val fallback = Intent(Intent.ACTION_GET_CONTENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
+            }
+            try {
+                fileChooserLauncher.launch(Intent.createChooser(fallback, "Выберите файл резервной копии"))
+            } catch (_: Exception) {
+                filePathCallback?.onReceiveValue(null)
+                filePathCallback = null
+            }
         }
     }
 
