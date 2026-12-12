@@ -1288,7 +1288,37 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('Резервная копия выгружена');
   };
 
+  function importBackupFromText(rawText) {
+    try {
+      const cleanText = String(rawText || '').replace(/^\uFEFF/, '').trim();
+      const parsed = JSON.parse(cleanText);
+      const importedCards = Array.isArray(parsed) ? parsed : parsed?.scannedCodes;
+      if (!Array.isArray(importedCards)) {
+        showToast('Неверный формат файла резервной копии');
+        return;
+      }
+
+      scannedCodes = importedCards.filter(item => item && item.code);
+      if (parsed && !Array.isArray(parsed) && parsed.siteTheme) {
+        applyTheme(parsed.siteTheme);
+      }
+      saveAndRender();
+      backupModal.style.display = 'none';
+      showToast(`Загружено карт: ${scannedCodes.length}`);
+    } catch (err) {
+      showToast('Ошибка чтения файла резервной копии');
+    }
+  }
+
+  window.onAndroidBackupLoaded = (rawText) => {
+    importBackupFromText(rawText);
+  };
+
   importBackupBtn.onclick = () => {
+    if (window.AndroidBackup && typeof window.AndroidBackup.openBackup === 'function') {
+      window.AndroidBackup.openBackup();
+      return;
+    }
     importBackupInput.click();
   };
 
@@ -1298,24 +1328,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const reader = new FileReader();
     reader.onload = (ev) => {
-      try {
-        const parsed = JSON.parse(ev.target.result);
-        const importedCards = Array.isArray(parsed) ? parsed : parsed?.scannedCodes;
-        if (!Array.isArray(importedCards)) {
-          showToast('Неверный формат файла резервной копии');
-          return;
-        }
-
-        scannedCodes = importedCards.filter(item => item && item.code);
-        if (parsed && !Array.isArray(parsed) && parsed.siteTheme) {
-          applyTheme(parsed.siteTheme);
-        }
-        saveAndRender();
-        backupModal.style.display = 'none';
-        showToast(`Загружено карт: ${scannedCodes.length}`);
-      } catch (err) {
-        showToast('Ошибка чтения файла резервной копии');
-      }
+      importBackupFromText(ev.target.result);
+    };
+    reader.onerror = () => {
+      showToast('Ошибка чтения файла резервной копии');
     };
     reader.readAsText(file);
     importBackupInput.value = '';

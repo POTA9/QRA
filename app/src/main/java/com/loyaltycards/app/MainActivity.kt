@@ -23,6 +23,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.webkit.WebViewAssetLoader
+import org.json.JSONObject
 import java.io.File
 
 class MainActivity : AppCompatActivity() {
@@ -39,13 +40,38 @@ class MainActivity : AppCompatActivity() {
         pendingBackupJson = null
         if (uri != null && json != null) {
             try {
-                contentResolver.openOutputStream(uri)?.use { out ->
+                val stream = try {
+                    contentResolver.openOutputStream(uri, "wt")
+                } catch (_: Exception) {
+                    null
+                } ?: contentResolver.openOutputStream(uri)
+                stream?.use { out ->
                     out.write(json.toByteArray(Charsets.UTF_8))
+                    out.flush()
                 }
                 Toast.makeText(this, "Резервная копия сохранена", Toast.LENGTH_SHORT).show()
             } catch (_: Exception) {
                 Toast.makeText(this, "Не удалось сохранить файл", Toast.LENGTH_SHORT).show()
             }
+        }
+    }
+
+    private val openBackupLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@registerForActivityResult
+        try {
+            val content = contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use {
+                it.readText()
+            }
+            if (content.isNullOrBlank()) {
+                Toast.makeText(this, "Файл резервной копии пустой", Toast.LENGTH_SHORT).show()
+                return@registerForActivityResult
+            }
+            val quoted = JSONObject.quote(content)
+            webView.evaluateJavascript("window.onAndroidBackupLoaded($quoted);", null)
+        } catch (_: Exception) {
+            Toast.makeText(this, "Не удалось прочитать файл", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -85,6 +111,17 @@ class MainActivity : AppCompatActivity() {
                 val cleaned = filename.replace(Regex("\\s+"), "")
                 val safeName = if (cleaned.isNotBlank()) cleaned else "cards_backup.json"
                 createBackupLauncher.launch(safeName)
+            }
+        }
+
+        @JavascriptInterface
+        fun openBackup() {
+            runOnUiThread {
+                try {
+                    openBackupLauncher.launch(arrayOf("*/*"))
+                } catch (_: Exception) {
+                    Toast.makeText(this@MainActivity, "Не удалось открыть выбор файла", Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }
